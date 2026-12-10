@@ -1,11 +1,9 @@
 import { ContentGrid } from "../../components/layout/ContentGrid";
 import { ExploreCards } from "../../components/home/ExploreCards";
-import { Hero, type DestaqueHero } from "../../components/home/Hero";
-import { InvestigacoesRecentes } from "../../components/home/InvestigacoesRecentes";
+import { Hero } from "../../components/home/Hero";
+import { MisteriosRecentes } from "../../components/home/MisteriosRecentes";
 import { SidebarDemonstrativa } from "../../components/home/Sidebar";
-import { ROUTES } from "../../constants/routes";
-import { investigacaoParaCaso } from "../../lib/adaptadores";
-import { investigacoesDaListagem } from "../../server/leitura/investigacoes";
+import { misteriosDaListagem } from "../../server/leitura/misterios";
 
 // Investigações reais (API, via serviço no processo; ADR-029). A sidebar (tópicos do fórum e atualizações) não
 // tem fonte real: volta com um item de exemplo de cada, rotulado como demonstração (ADR-036). A seção "em alta"
@@ -16,25 +14,16 @@ export const dynamic = "force-dynamic";
 const QUANTIDADE_RECENTES = 3;
 
 export default async function HomePage() {
-  const { itens } = await investigacoesDaListagem();
-  const recentes = itens.slice(0, QUANTIDADE_RECENTES).map(investigacaoParaCaso);
-
-  // Slides do banner depois da apresentação: as mesmas investigações recentes, sem critério de curadoria.
-  const destaques: DestaqueHero[] = recentes.map((caso) => ({
-    id: caso.id,
-    rotulo: "Mistério recente",
-    titulo: caso.title,
-    descricao: caso.description,
-    href: ROUTES.investigacao(caso.id),
-  }));
+  const { itens } = await misteriosDaListagem();
+  const recentes = itens.slice(0, QUANTIDADE_RECENTES);
 
   return (
     <ContentGrid
       main={
         <>
-          <Hero destaques={destaques} />
+          <Hero />
           <ExploreCards />
-          <InvestigacoesRecentes casos={recentes} />
+          <MisteriosRecentes misterios={recentes} />
         </>
       }
       sidebar={<SidebarDemonstrativa />}
