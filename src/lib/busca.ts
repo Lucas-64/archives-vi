@@ -49,21 +49,19 @@ export function normalizarConsulta(valor?: string): string {
 
 // `termo` já vem normalizado por buscar(). Campos e termo são comparados sem acentos e sem
 // diferença de maiúsculas e minúsculas.
-function contem(texto: string, termo: string): boolean {
-  return normalizarParaBusca(texto).includes(termo);
+// Com mais de uma palavra, todas precisam aparecer no campo, em qualquer ordem ("luzes baia" acha "luzes
+// estranhas sobre a baía").
+// As palavras podem estar em campos diferentes do mesmo registro (título e descrição, por exemplo).
+function contem(campos: ReadonlyArray<string | undefined>, termo: string): boolean {
+  const normalizado = normalizarParaBusca(campos.filter(Boolean).join(" \n "));
+  return termo.split(/\s+/).every((palavra) => normalizado.includes(palavra));
 }
 
 // Publicações: título, resumo, palavras-chave (termos) e rótulos dos temas. Mais recentes primeiro
 // (data ISO AAAA-MM-DD). Os temas entram pelo rótulo do catálogo, não pelo id.
 function pesquisarPublicacoes(termo: string, publicacoes: readonly Publicacao[]): Publicacao[] {
   return publicacoes
-    .filter(
-      (item) =>
-        contem(item.titulo, termo) ||
-        contem(item.resumo, termo) ||
-        item.termos.some((palavra) => contem(palavra, termo)) ||
-        item.tags.some((tag) => contem(rotuloDaTag(tag), termo)),
-    )
+    .filter((item) => contem([item.titulo, item.resumo, ...item.termos, ...item.tags.map(rotuloDaTag)], termo))
     .sort((a, b) => b.data.localeCompare(a.data));
 }
 
@@ -71,10 +69,7 @@ function pesquisarPublicacoes(termo: string, publicacoes: readonly Publicacao[])
 // primeiro. Registros sem updatedAt vêm depois, na ordem em que estão no mock.
 function pesquisarInvestigacoes(termo: string, investigacoes: readonly CasoDeCard[]): CasoDeCard[] {
   const encontrados = investigacoes.filter(
-    (item) =>
-      contem(item.title, termo) ||
-      contem(item.description, termo) ||
-      (item.location !== undefined && contem(item.location, termo)),
+    (item) => contem([item.title, item.description, item.location], termo),
   );
 
   const comData = encontrados
@@ -89,14 +84,14 @@ function pesquisarInvestigacoes(termo: string, investigacoes: readonly CasoDeCar
 function pesquisarMisterios(termo: string, misterios: readonly MisterioDeBusca[]): MisterioDeBusca[] {
   const rotulo = (id: string) => CLASSIFICACOES_MISTERIO.find((c) => c.id === id)?.rotulo ?? "";
   return misterios
-    .filter((item) => contem(item.titulo, termo) || contem(item.descricao, termo) || contem(rotulo(item.classificacao), termo))
+    .filter((item) => contem([item.titulo, item.descricao, rotulo(item.classificacao)], termo))
     .sort((a, b) => b.atualizadoEm.localeCompare(a.atualizadoEm));
 }
 
 // Criadores: nome, usuário e bio. Mantém a ordem do mock.
 function pesquisarCriadores(termo: string, criadores: readonly Criador[]): Criador[] {
   return criadores.filter(
-    (item) => contem(item.nome, termo) || contem(item.usuario, termo) || contem(item.bio, termo),
+    (item) => contem([item.nome, item.usuario, item.bio], termo),
   );
 }
 

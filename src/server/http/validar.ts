@@ -66,8 +66,10 @@ async function lerCorpoLimitado(requisicao: Request, limiteBytes: number): Promi
 
 export async function lerJson(
   requisicao: Request,
-  opcoes: { limiteBytes?: number } = {},
+  opcoes: { limiteBytes?: number; permitirVazio?: boolean } = {},
 ): Promise<unknown> {
+  // Sem corpo: só quando o chamador aceita ausência de corpo (`permitirVazio`).
+  if (opcoes.permitirVazio && requisicao.body === null) return {};
   const tipo = requisicao.headers.get("content-type") ?? "";
   if (!/^application\/json\s*(;|$)/i.test(tipo)) {
     throw new ErroApi("tipo_nao_suportado", "Envie o corpo como application/json.");
@@ -80,7 +82,10 @@ export async function lerJson(
     if (erro instanceof ErroApi) throw erro;
     throw new ErroApi("requisicao_invalida", "O corpo da requisição não é um texto UTF-8 válido.");
   }
-  if (texto.trim() === "") throw new ErroApi("requisicao_invalida", "O corpo da requisição está vazio.");
+  if (texto.trim() === "") {
+    if (opcoes.permitirVazio) return {};
+    throw new ErroApi("requisicao_invalida", "O corpo da requisição está vazio.");
+  }
 
   try {
     return JSON.parse(texto);
@@ -93,7 +98,7 @@ export async function lerJson(
 export async function lerCorpo<S extends z.ZodType>(
   requisicao: Request,
   esquema: S,
-  opcoes: { limiteBytes?: number } = {},
+  opcoes: { limiteBytes?: number; permitirVazio?: boolean } = {},
 ): Promise<z.output<S>> {
   return validar(esquema, await lerJson(requisicao, opcoes));
 }

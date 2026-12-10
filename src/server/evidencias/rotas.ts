@@ -11,7 +11,7 @@ import { obterDb, type Banco } from "../db/cliente";
 import { ErroApi } from "../http/erros";
 import { decodificarCursor, lerPaginacao } from "../http/paginacao";
 import { envolver, json } from "../http/resposta";
-import { lerCorpo, validar, validarQuery } from "../http/validar";
+import { lerCorpo, validarQuery } from "../http/validar";
 import {
   criarEvidencia,
   decidirSugestao,
@@ -93,11 +93,8 @@ export function criarManipuladoresEvidencias(opcoes: OpcoesRotasEvidencias = {})
       const { dependencias, usuario } = await autenticar(requisicao, true);
       const { id } = await contexto.params;
       const slug = await lerSlug(contexto.params);
-      // O motivo é opcional: sem corpo, vale `{}`.
-      const { motivo } =
-        requisicao.body === null
-          ? validar(esquemaRecusarSugestao, {})
-          : await lerCorpo(requisicao, esquemaRecusarSugestao, { limiteBytes: LIMITE_CORPO_BYTES });
+      // O motivo é opcional: sem corpo (ou corpo vazio), vale `{}`.
+      const { motivo } = await lerCorpo(requisicao, esquemaRecusarSugestao, { limiteBytes: LIMITE_CORPO_BYTES, permitirVazio: true });
       return semCache(json(await decidirSugestao(dependencias, usuario, slug, id, "recusada", motivo)));
     }),
 

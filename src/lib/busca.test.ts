@@ -29,6 +29,12 @@ describe("buscar (dados reais adaptados)", () => {
     expect(buscar("mural", "investigacoes", dados).misterios).toEqual([]);
   });
 
+  it("com várias palavras, todas precisam aparecer, em qualquer ordem", () => {
+    expect(buscar("mural detalhe", "todos", dados).misterios.map((m) => m.slug)).toEqual(["m"]);
+    expect(buscar("detalhe MURAL", "todos", dados).misterios.map((m) => m.slug)).toEqual(["m"]);
+    expect(buscar("mural inexistente", "todos", dados).misterios).toEqual([]);
+  });
+
   it("aba restringe o tipo e consulta vazia não devolve nada", () => {
     expect(contarResultados(buscar("vice", "publicacoes", dados))).toBe(0);
     expect(contarResultados(buscar("  ", "todos", dados))).toBe(0);
