@@ -63,7 +63,7 @@ export function EvidenciasInvestigacao({
       <Resumo>
         {evidencias.length === 0
           ? "Nenhuma evidência aceita ainda."
-          : `Exibindo ${evidencias.length} de ${total} evidências aceitas.`}
+          : `Exibindo ${evidencias.length} de ${total} ${total === 1 ? "evidência aceita" : "evidências aceitas"}.`}
       </Resumo>
 
       <Nota>

@@ -35,7 +35,7 @@ export function FormularioMisterio({ rascunho: r, erros, erroGeral, enviando, on
       </FormField>
 
       <UploadImagem
-        rotulo="Imagem (opcional)"
+        rotulo="Imagem"
         opcional
         dica="JPEG, PNG ou WebP, até 5 MB. Aparece no card e na página. Sem imagem, usa-se uma imagem padrão."
         proporcao="16 / 7"

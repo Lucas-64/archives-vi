@@ -69,10 +69,10 @@ export function InvestigacaoCabecalho({ caso, detalhe }: InvestigacaoCabecalhoPr
           <strong>{formatarNumero(contagens.participantes)}</strong> participantes
         </li>
         <li>
-          <strong>{formatarNumero(contagens.evidencias)}</strong> evidências
+          <strong>{formatarNumero(contagens.evidencias)}</strong> {contagens.evidencias === 1 ? "evidência" : "evidências"}
         </li>
         <li>
-          <strong>{formatarNumero(contagens.comentarios)}</strong> comentários
+          <strong>{formatarNumero(contagens.comentarios)}</strong> {contagens.comentarios === 1 ? "comentário" : "comentários"}
         </li>
         <li>
           <strong>{formatarNumero(contagens.revisoes)}</strong> revisões

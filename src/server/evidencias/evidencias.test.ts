@@ -178,6 +178,20 @@ describe("POST /investigacoes/{slug}/evidencias", () => {
     expect((await enviar(slug, ev(), m.cookie)).status).toBe(201);
   });
 
+  it("recusar sem motivo: corpo ausente ou vazio (como o navegador envia) recusa com 200", async () => {
+    const dono = await registrarMembro(auth);
+    const slug = await abrirInvestigacao(dono);
+    const m = await registrarMembro(auth);
+    const a = await sugerir(slug, m);
+    const b = await sugerir(slug, m);
+    expect((await recusar(slug, a.id, undefined, dono.cookie)).status).toBe(200);
+    const vazio = h.recusar(
+      req("POST", `${base(slug)}/sugestoes/${b.id}/recusar`, { bruto: "", cookie: dono.cookie }),
+      ctxSug(slug, b.id),
+    );
+    expect((await vazio).status).toBe(200);
+  });
+
   it("relacionadaA: aceita da mesma investigação passa; pendente, recusada, de outra investigação e inexistente dão 422", async () => {
     const dono = await registrarMembro(auth);
     const slug = await abrirInvestigacao(dono);

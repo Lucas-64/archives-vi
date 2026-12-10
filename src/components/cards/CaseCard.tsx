@@ -45,7 +45,7 @@ export function CaseCard({ caso, orientacao = "vertical", href }: CaseCardProps)
         <Descricao>{caso.description}</Descricao>
         <Meta>
           <span>{caso.location}</span>
-          <span>{caso.evidenceCount ?? 0} evidências</span>
+          <span>{caso.evidenceCount ?? 0} {caso.evidenceCount === 1 ? "evidência" : "evidências"}</span>
           {caso.updatedAt ? <span>Atualizado em {formatarData(caso.updatedAt)}</span> : null}
         </Meta>
       </Body>
